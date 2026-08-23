@@ -4,15 +4,18 @@
 // SPDX-License-Identifier: MIT
 
 import { test, expect, vi, beforeEach, afterEach } from 'vitest';
-import { apiFetch, getAuthHeaders } from './apiClient';
+import { apiFetch, customClient, getAuthHeaders } from './apiClient';
 import { userManager } from './utils/oidcConfig';
 import type { User } from 'oidc-client-ts';
 
-const oidcMock = vi.hoisted(() => ({ isDemoMode: false }));
+const oidcMock = vi.hoisted(() => ({ isDemoMode: false, isStaticDemo: false }));
 
 vi.mock('./utils/oidcConfig', () => ({
   get isDemoMode() {
     return oidcMock.isDemoMode;
+  },
+  get isStaticDemo() {
+    return oidcMock.isStaticDemo;
   },
   userManager: {
     getUser: vi.fn(),
@@ -22,6 +25,7 @@ vi.mock('./utils/oidcConfig', () => ({
 
 beforeEach(() => {
   oidcMock.isDemoMode = false;
+  oidcMock.isStaticDemo = false;
   const mockLocalStorage: Storage = {
     getItem: vi.fn().mockReturnValue(null),
     setItem: vi.fn(),
@@ -65,6 +69,24 @@ test('apiFetch attaches OIDC token when no kiosk token exists', async () => {
   const fetchCall = vi.mocked(fetch).mock.calls[0];
   const headers = fetchCall[1]?.headers as Headers;
   expect(headers.get('Authorization')).toBe('Bearer oidc-token-123');
+});
+
+test('static demo serves API data locally without calling fetch', async () => {
+  oidcMock.isStaticDemo = true;
+
+  const user = await apiFetch<{ name: string; role: string }>('/api/users/me');
+  const financial = await customClient<{ data: { activeTenants: number } }>('/api/financial/kpis');
+
+  expect(user).toMatchObject({ name: 'Alex Demo', role: 'Admin' });
+  expect(financial.data.activeTenants).toBeGreaterThan(0);
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+test('static demo rejects unsupported API paths without calling fetch', async () => {
+  oidcMock.isStaticDemo = true;
+
+  await expect(apiFetch('/api/not-a-demo-route')).rejects.toThrow('no local response');
+  expect(fetch).not.toHaveBeenCalled();
 });
 
 test('apiFetch does not redirect to /kiosk on 401 when on /login', async () => {

@@ -8,14 +8,15 @@ import { UserManager, WebStorageStateStore } from 'oidc-client-ts';
 const authority = import.meta.env.VITE_OIDC_AUTHORITY;
 const clientId = import.meta.env.VITE_OIDC_CLIENT_ID;
 
+export const isStaticDemo = import.meta.env.VITE_STATIC_DEMO === 'true';
 export const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true';
-export const isOidcConfigured = !!authority && !!clientId;
+export const isOidcConfigured = !isStaticDemo && !!authority && !!clientId;
 export const ssoButtonLabel = import.meta.env.VITE_SSO_BUTTON_LABEL || 'Sign in with SSO';
 export const ssoButtonLogoUrl = import.meta.env.VITE_SSO_BUTTON_LOGO_URL || undefined;
 
-if (!isDemoMode && !isOidcConfigured) {
+if (!isStaticDemo && !isDemoMode && !isOidcConfigured) {
   throw new Error(
-    'ADWAIS: OIDC configuration missing. Set VITE_OIDC_AUTHORITY and VITE_OIDC_CLIENT_ID, or enable VITE_DEMO_MODE=true.',
+    'ADWAIS: OIDC configuration missing. Set VITE_OIDC_AUTHORITY and VITE_OIDC_CLIENT_ID, or enable a demo mode.',
   );
 }
 

@@ -3,8 +3,9 @@
 // See /LICENSE for license information.
 // SPDX-License-Identifier: MIT
 
-import { isDemoMode, userManager } from './utils/oidcConfig';
+import { isDemoMode, isStaticDemo, userManager } from './utils/oidcConfig';
 import { removeKioskToken } from './utils/auth';
+import { resolveStaticDemoRequest } from './staticDemo/api';
 
 export async function getAuthHeaders(customHeaders?: HeadersInit): Promise<Headers> {
   const headers = new Headers(customHeaders);
@@ -46,6 +47,7 @@ export async function handleSessionInvalidation() {
 let isCheckingSession = false;
 
 export async function checkSessionValidity() {
+  if (isStaticDemo) return;
   if (isCheckingSession) return;
   isCheckingSession = true;
   try {
@@ -62,6 +64,8 @@ export async function checkSessionValidity() {
 }
 
 export async function apiFetch<T>(url: string, options?: RequestInit): Promise<T> {
+  if (isStaticDemo) return resolveStaticDemoRequest(url, options) as T;
+
   const isBodyRequest = options?.method && ['POST', 'PUT', 'PATCH'].includes(options.method.toUpperCase());
   const headers = await getAuthHeaders(options?.headers);
 
@@ -127,6 +131,14 @@ export async function customClient<T>(
   if (typeof first === 'string') {
     const url = first;
     const options = second;
+    if (isStaticDemo) {
+      return {
+        data: resolveStaticDemoRequest(url, options),
+        status: 200,
+        headers: new Headers(),
+      } as unknown as T;
+    }
+
     const isBodyRequest = options?.method && ['POST', 'PUT', 'PATCH'].includes(options.method.toUpperCase());
     const headers = await getAuthHeaders(options?.headers);
 

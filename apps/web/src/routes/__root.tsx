@@ -6,7 +6,7 @@
 import {createRootRoute, redirect, useRouterState, useSearch} from '@tanstack/react-router';
 import {useContext} from 'react';
 import {AuthContext} from 'react-oidc-context';
-import {userManager} from '../utils/oidcConfig';
+import {isStaticDemo, userManager} from '../utils/oidcConfig';
 import {getKioskToken} from '../utils/auth';
 import {getSavedTimeframe, type PersistentDomain} from '../utils/timeframeStorage';
 import {useCurrentUser} from '../hooks/useCurrentUser';
@@ -18,6 +18,8 @@ import {AppShell} from '../components/common/layout/AppShell';
 
 export const Route = createRootRoute({
   beforeLoad: async ({location}) => {
+    if (isStaticDemo) return;
+
     const isLoginRoute = location.pathname === '/login';
     const isKioskRoute = location.pathname.startsWith('/kiosk');
 
@@ -50,7 +52,7 @@ function RootComponent() {
   const timeframeDomain: PersistentDomain | null = isFinancialPage ? '/financial' : isFleetPage ? '/fleet-status' : null;
 
   const kioskToken = getKioskToken();
-  const userLabel = user?.name || auth?.user?.profile?.name || (kioskToken ? 'Kiosk' : null);
+  const userLabel = user?.name || auth?.user?.profile?.name || (kioskToken ? 'Kiosk' : isStaticDemo ? 'Alex Demo' : null);
   const isAuthRoute = location.pathname === '/login' || location.pathname.startsWith('/kiosk');
 
   return (

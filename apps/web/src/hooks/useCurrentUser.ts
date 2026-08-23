@@ -9,6 +9,7 @@ import { AuthContext } from 'react-oidc-context';
 import { getKioskToken } from '../utils/auth';
 import { parseJwt } from '../utils/jwt';
 import { apiFetch } from '../apiClient';
+import { isStaticDemo } from '../utils/oidcConfig';
 
 export interface UserProfile {
   id: string;
@@ -27,10 +28,18 @@ export function useCurrentUser() {
   const oidcQuery = useQuery<UserProfile>({
     queryKey: ['current-user'],
     queryFn: () => apiFetch<UserProfile>('/api/users/me'),
-    enabled: hasOidcUser,
+    enabled: hasOidcUser && !isStaticDemo,
     retry: false,
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
+
+  if (isStaticDemo) {
+    return {
+      isLoading: false,
+      user: { id: 'demo-user', name: 'Alex Demo', role: 'Admin' } as UserProfile,
+      role: 'Admin' as const,
+    };
+  }
 
   // Calculate profile and role dynamically on render
   if (hasOidcUser) {

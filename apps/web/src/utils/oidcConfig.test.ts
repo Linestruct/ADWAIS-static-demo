@@ -31,3 +31,16 @@ test('allows demo mode without OIDC configuration', async () => {
   expect(config.userManager).toBeNull();
   expect(config.oidcConfig.scope).toBe('openid profile email');
 });
+
+test('static demo disables OIDC even when production settings are present', async () => {
+  vi.stubEnv('VITE_STATIC_DEMO', 'true');
+  vi.stubEnv('VITE_DEMO_MODE', 'false');
+  vi.stubEnv('VITE_OIDC_AUTHORITY', 'https://identity.example');
+  vi.stubEnv('VITE_OIDC_CLIENT_ID', 'adwais');
+
+  const config = await import('./oidcConfig');
+
+  expect(config.isStaticDemo).toBe(true);
+  expect(config.isOidcConfigured).toBe(false);
+  expect(config.userManager).toBeNull();
+});
