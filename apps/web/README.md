@@ -11,11 +11,38 @@ VITE_OIDC_AUTHORITY=https://your-idp.example.com
 VITE_OIDC_CLIENT_ID=adwais-frontend
 VITE_OIDC_SCOPE=openid profile email
 VITE_DEMO_MODE=false
+VITE_STATIC_DEMO=false
 VITE_SSO_BUTTON_LABEL=Sign in with SSO
 VITE_SSO_BUTTON_LOGO_URL=
 ```
 
 `VITE_OIDC_AUTHORITY` and `VITE_OIDC_CLIENT_ID` are required unless `VITE_DEMO_MODE=true`. Demo mode adds a login option that requests a Viewer token from `/api/demo/token`.
+
+## Static demo
+
+Set `VITE_STATIC_DEMO=true` at build time to create the read-only, browser-only demo. It bypasses OIDC, supplies a local Admin demo user, and resolves the existing API calls from local fixtures without making backend requests. Bulletin and calendar writes are kept in memory until the page reloads.
+
+The static build supports `/intranet`, `/fleet-status`, and `/financial`. `public/_redirects` provides the Cloudflare Pages SPA fallback for direct route refreshes.
+
+```bash
+$env:VITE_STATIC_DEMO='true' # PowerShell
+pnpm --filter web build
+```
+
+Cloudflare Pages:
+
+```text
+Build command:
+pnpm install --frozen-lockfile && pnpm --filter web build
+
+Output directory:
+apps/web/dist
+
+Production branch:
+the prepared demo branch
+```
+
+Set the non-secret build environment variable `VITE_STATIC_DEMO=true` in the Pages project.
 
 The Vite project is scoped to this directory. Vite fails early when an env file has a UTF-8 BOM.
 
