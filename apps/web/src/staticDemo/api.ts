@@ -134,17 +134,25 @@ export function resolveStaticDemoRequest(url: string, options?: RequestInit): un
 
   const tenantId = searchParams.get('tenantId');
   const tenantTypes = searchParams.getAll('tenantTypes');
-  const scale = tenantId ? 0.18 : tenantTypes.length > 0 ? tenantTypes.length / 3 : 1;
   const includedType = (type: unknown) => tenantTypes.length === 0 || tenantTypes.includes(String(type));
+  const includedTenant = (tenant: { tenantId: string; type: unknown }) =>
+    (!tenantId || tenant.tenantId === tenantId) && includedType(tenant.type);
+  const selectedPortfolio = demoPortfolioImpact.tenants.filter(includedTenant);
+  const selectedRevenue = selectedPortfolio.reduce((sum, tenant) => sum + tenant.currentRevenue, 0);
+  const scale = selectedRevenue / demoFinancialKpis.currentRevenue;
 
   if (pathname === '/api/financial/kpis') {
+    const previousRevenue = selectedPortfolio.reduce((sum, tenant) => sum + tenant.baselineRevenue, 0);
+    const transactionVolume = selectedPortfolio.reduce((sum, tenant) => sum + tenant.orderVolume, 0);
     return {
       ...demoFinancialKpis,
-      currentRevenue: Math.round(demoFinancialKpis.currentRevenue * scale),
-      previousRevenue: Math.round(demoFinancialKpis.previousRevenue * scale),
-      transactionVolume: Math.round(demoFinancialKpis.transactionVolume * scale),
-      activeTenants: tenantId ? 1 : Math.max(1, Math.round(demoFinancialKpis.activeTenants * scale)),
-      averageRevenuePerTenant: tenantId ? Math.round(demoFinancialKpis.currentRevenue * scale) : demoFinancialKpis.averageRevenuePerTenant,
+      currentRevenue: selectedRevenue,
+      previousRevenue,
+      revenueGrowthPercentage: previousRevenue ? (selectedRevenue / previousRevenue - 1) * 100 : 0,
+      transactionVolume,
+      averageOrderValue: transactionVolume ? Math.round(selectedRevenue / transactionVolume) : 0,
+      activeTenants: selectedPortfolio.length,
+      averageRevenuePerTenant: selectedPortfolio.length ? Math.round(selectedRevenue / selectedPortfolio.length) : 0,
     };
   }
   if (pathname === '/api/financial/accumulated-revenue') {
@@ -157,20 +165,32 @@ export function resolveStaticDemoRequest(url: string, options?: RequestInit): un
     }));
   }
   if (pathname === '/api/financial/portfolio-impact') {
-    return { ...demoPortfolioImpact, tenants: demoPortfolioImpact.tenants.filter(tenant => includedType(tenant.type)) };
+    return { ...demoPortfolioImpact, tenants: selectedPortfolio };
   }
   if (pathname === '/api/financial/revenue-efficiency') {
-    return { ...demoEfficiency, tenants: demoEfficiency.tenants.filter(tenant => includedType(tenant.type)) };
+    return { ...demoEfficiency, tenants: demoEfficiency.tenants.filter(includedTenant) };
   }
   if (pathname === '/api/financial/cross-segment-distribution') {
     return {
       ...demoCrossSegmentDistribution,
       cohorts: demoCrossSegmentDistribution.cohorts.filter(cohort => includedType(cohort.type)),
-      tenants: demoCrossSegmentDistribution.tenants.filter(tenant => includedType(tenant.type)),
+      tenants: demoCrossSegmentDistribution.tenants.filter(includedTenant),
     };
   }
-  if (pathname === '/api/financial/daily-revenue-delta') return demoDailyRevenueDelta;
-  if (pathname === '/api/financial/cumulative-growth-delta') return demoCumulativeGrowthDelta;
+  if (pathname === '/api/financial/daily-revenue-delta') {
+    return demoDailyRevenueDelta.map(point => ({
+      ...point,
+      netGrowthAddition: Math.round(point.netGrowthAddition * scale),
+    }));
+  }
+  if (pathname === '/api/financial/cumulative-growth-delta') {
+    return demoCumulativeGrowthDelta.map(point => ({
+      ...point,
+      currentCumulative: Math.round(point.currentCumulative * scale),
+      previousCumulative: Math.round(point.previousCumulative * scale),
+      cumulativeGrowthDelta: Math.round(point.cumulativeGrowthDelta * scale),
+    }));
+  }
   if (pathname === '/api/financial/order-distribution') return demoOrderDistribution;
   if (pathname === '/api/financial/transaction-density') {
     const points = demoTransactionDensity.points.map(point => ({

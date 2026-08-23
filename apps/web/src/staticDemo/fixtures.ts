@@ -18,13 +18,6 @@ import type {
   UptimeMonitorDto,
   WeatherDto,
 } from '@types';
-import {
-  MOCK_ACCUMULATED_REVENUE,
-  MOCK_CROSS_SEGMENT_DISTRIBUTION,
-  MOCK_EFFICIENCY,
-  MOCK_PORTFOLIO_IMPACT,
-  MOCK_TRANSACTION_DENSITY_RESPONSE,
-} from '../utils/mockKioskData';
 
 const now = new Date();
 const iso = (days = 0, hours = 0) => {
@@ -121,87 +114,86 @@ export const demoCalendarEvents: CalendarEventDto[] = [
   },
 ];
 
-const industrySource = { id: 'litium', name: 'Litium Commerce', url: 'https://www.litium.com', isActive: true };
-const organizationSource = { id: 'motillo', name: 'Motillo', url: 'https://www.motillo.se', isActive: true };
+const industrySource = { id: 'litium', name: 'Litium Commerce', url: 'https://www.litium.com/blog', isActive: true };
+const organizationSource = { id: 'motillo', name: 'Motillo', url: 'https://www.motillo.com/sv/aktuellt', isActive: true };
+
+const industryArticles = [
+  ['How to integrate ERP with a B2B webshop in 2026', 'A practical guide to architecture, data flows, and implementation choices for reliable ERP and commerce integration.', 'https://www.litium.com/blog/how-to-integrate-erp-with-a-b2b-webshop-in-2026', '2026-08-11T08:00:00.000Z'],
+  ['How to Choose a B2B E-Commerce Platform in 2026', 'What manufacturers, wholesalers, and distributors should compare when selecting a platform for complex digital sales.', 'https://www.litium.com/blog/how-to-choose-a-b2b-e-commerce-platform-in-2026', '2026-07-01T08:00:00.000Z'],
+  ['How does customer-specific pricing work in B2B e-commerce?', 'An overview of contract pricing, account structures, and real-time ERP data in a modern B2B buying journey.', 'https://www.litium.com/blog', '2026-06-16T08:00:00.000Z'],
+  ['What features does an e-commerce platform for wholesalers need?', 'Six capabilities that help wholesalers manage complex pricing, assortments, order flows, and customer self-service.', 'https://www.litium.com/blog/ecommerce-platform-wholesaler-features', '2026-05-26T08:00:00.000Z'],
+  ['Digital B2B commerce is no longer a side revenue stream', 'Litium’s 2026 Nordic report shows digital sales becoming central to B2B strategy, with AI emerging as a growth driver.', 'https://www.litium.com/blog/digital-b2b-commerce-is-no-longer-a-side-revenue-stream', '2026-05-04T08:00:00.000Z'],
+  ['E-commerce platform for manufacturing: 7 features you actually need', 'A focused checklist for product data, spare parts, account pricing, integrations, and international growth.', 'https://www.litium.com/blog', '2026-04-14T08:00:00.000Z'],
+  ['Litium launches packaged e-commerce solution integrated with Monitor ERP', 'A standardized B2B commerce package connects ordering, customer pricing, and order history directly to Monitor ERP.', 'https://www.litium.com/blog/litium-launches-packaged-e-commerce-solution-fully-integrated-with-monitor-erp', '2026-01-29T08:00:00.000Z'],
+  ['Agentic commerce: the next step in e-commerce', 'How connected commerce data and AI agents may reshape product discovery, service, and digital buying journeys.', 'https://www.litium.com/blog', '2025-11-17T08:00:00.000Z'],
+  ['Digital commerce guides customers toward sustainable choices', 'Transparent product data and digital buying tools can help customers compare sustainability attributes at the point of purchase.', 'https://www.litium.com/blog/digital-commerce-guides-customers-toward-sustainable-choices', '2025-11-03T08:00:00.000Z'],
+  ['How to run an effective and profitable B2B ecommerce', 'A guide to customer journeys, account pricing, integrations, scalability, and the operating model behind profitable digital sales.', 'https://www.litium.com/blog/how-to-run-an-effective-and-profitable-b2b-ecommerce', '2025-09-09T08:00:00.000Z'],
+] as const;
+
+const organizationArticles = [
+  ['Litium vs Norce: Vilken e-handelsplattform passar er bäst?', 'En jämförelse av arkitektur, B2B-funktionalitet, produktinformation, driftmodell och total ägandekostnad.', 'https://www.motillo.com/sv/aktuellt/litium-vs-norce-vilken-e-handelsplattform-passar-er-bast', '2026-07-10T08:00:00.000Z', 'https://cdn.sanity.io/images/g4p5g1n1/production/7e511050aed6c25d2acc8dd453bb641e2145db75-1672x941.png?auto=format&fit=max&q=75&w=1600'],
+  ['Introduktion till Norce – en headless-plattform för B2B och B2C', 'Norce Commerce förklaras från API-first-arkitektur och inbyggd prissättning till målgrupp, integrationer och förvaltning.', 'https://www.motillo.com/sv/aktuellt/introduktion-till-norce-en-headless-plattform-anpassad-for-b2b-och-b2c', '2026-07-10T07:00:00.000Z', 'https://cdn.sanity.io/images/g4p5g1n1/production/37fa8fba7e18056eb923a30a329679d0309f97f3-2560x1707.jpg?auto=format&fit=max&q=75&w=1600'],
+  ['Introduktion till Litium – e-handelsplattformen för B2B och B2C', 'En genomgång av Litiums integrerade e-handel, CMS och PIM samt hur plattformen implementeras med solution partners.', 'https://www.motillo.com/sv/aktuellt/litium-ehandelsplattform', '2026-07-01T08:00:00.000Z', 'https://cdn.sanity.io/images/g4p5g1n1/production/69d9aa01821872f977d69af3ca84cf70e32fb62a-3700x2287.jpg?auto=format&fit=max&q=75&w=1600'],
+  ['MedusaJS vs Shopify: open source-flexibilitet eller färdig SaaS?', 'Motillo jämför kostnad, flexibilitet, ägandeskap och tekniskt djup mellan en öppen commerce-motor och en färdig SaaS-plattform.', 'https://www.motillo.com/sv/aktuellt', '2026-07-18T08:00:00.000Z', 'https://cdn.sanity.io/images/g4p5g1n1/production/37fa8fba7e18056eb923a30a329679d0309f97f3-2560x1707.jpg?auto=format&fit=max&q=75&w=1600'],
+  ['Så kan kund och utvecklingspartner samverka med AI-utveckling', 'AI-verktyg förändrar hur idéer prototypas och levereras, men gemensamma mål, kvalitetskrav och ansvar är fortfarande avgörande.', 'https://www.motillo.com/sv/aktuellt', '2026-06-12T08:00:00.000Z', 'https://cdn.sanity.io/images/g4p5g1n1/production/69d9aa01821872f977d69af3ca84cf70e32fb62a-3700x2287.jpg?auto=format&fit=max&q=75&w=1600'],
+  ['Två strategier för vidareutveckling av er e-handel', 'Jämn kapacitet och fokuserade initiativ jämförs som två sätt att prioritera löpande förbättring efter lansering.', 'https://www.motillo.com/sv/aktuellt/tva-olika-strategier-for-vidareutveckling-av-er-e-handel', '2025-07-01T08:00:00.000Z', 'https://cdn.sanity.io/images/g4p5g1n1/production/8cdf24ad8eb80f87a5346d74225ae8fdb64f5816-1036x739.webp?auto=format&fit=max&q=75&w=1600'],
+  ['GPSR – ny lagstiftning för tryggare produkter i e-handeln', 'Vad e-handlare behöver tänka på kring produktsäkerhet, leverantörsinformation och tydlig dokumentation enligt GPSR.', 'https://www.motillo.com/sv/aktuellt/gpsr-ny-lagstiftning-for-tryggare-produkter-i-e-handeln', '2024-12-19T08:00:00.000Z', 'https://cdn.sanity.io/images/g4p5g1n1/production/8cdf24ad8eb80f87a5346d74225ae8fdb64f5816-1036x739.webp?auto=format&fit=max&q=75&w=1600'],
+  ['WCAG – vad innebär det för dig som e-handlare?', 'Tillgänglig struktur, robust kod och tydligt innehåll förbättrar köpupplevelsen och hjälper e-handlare att möta nya krav.', 'https://www.motillo.com/sv/aktuellt/wcag-vad-innebar-det-for-dig-som-e-handlare', '2024-06-25T08:00:00.000Z', 'https://cdn.sanity.io/images/g4p5g1n1/production/8cdf24ad8eb80f87a5346d74225ae8fdb64f5816-1036x739.webp?auto=format&fit=max&q=75&w=1600'],
+] as const;
 
 export const demoFeedItems: FeedItem[] = [
-  {
-    id: 'industry-1',
-    feedSourceId: 'litium',
-    feedSource: industrySource,
-    title: 'Commerce teams put real-time operations at the center',
-    content: 'Modern commerce operations increasingly combine sales, availability, and service signals in one shared view.',
-    link: 'https://www.litium.com',
-    publishDate: iso(-1, 8),
-    author: 'litium',
-    imageUrl: null,
-  },
-  {
-    id: 'industry-2',
-    feedSourceId: 'litium',
-    feedSource: industrySource,
-    title: 'Five practical ways to improve B2B customer journeys',
-    content: 'Clear account data, faster ordering, and transparent delivery information remain the highest-impact improvements.',
-    link: 'https://www.litium.com',
-    publishDate: iso(-2, 10),
-    author: 'litium',
-    imageUrl: null,
-  },
-  {
-    id: 'industry-3',
-    feedSourceId: 'litium',
-    feedSource: industrySource,
-    title: 'Retail outlook: steady growth across digital channels',
-    content: 'Retailers are balancing measured growth with a renewed focus on margin and operational resilience.',
-    link: 'https://www.litium.com',
-    publishDate: iso(-4, 13),
-    author: 'litium',
-    imageUrl: null,
-  },
-  {
-    id: 'organization-1',
-    feedSourceId: 'motillo',
-    feedSource: organizationSource,
-    title: 'ADWAIS dashboard rollout reaches the next milestone',
-    content: 'The operations dashboard now brings portfolio, fleet, and internal updates into one consistent workspace. The next phase focuses on richer comparisons and faster incident triage.',
-    link: 'https://www.motillo.se',
-    publishDate: iso(-1, 12),
-    author: 'motillo',
-    imageUrl: null,
-  },
-  {
-    id: 'organization-2',
-    feedSourceId: 'motillo',
-    feedSource: organizationSource,
-    title: 'Welcome to our newest commerce specialists',
-    content: 'Three new colleagues have joined the delivery team in Stockholm. Say hello when you see them at the next Friday breakfast.',
-    link: 'https://www.motillo.se',
-    publishDate: iso(-3, 9),
-    author: 'motillo',
-    imageUrl: null,
-  },
-  {
-    id: 'organization-3',
-    feedSourceId: 'motillo',
-    feedSource: organizationSource,
-    title: 'Customer experience guild shares its autumn program',
-    content: 'The guild will host short monthly sessions on accessibility, analytics, and service design. Everyone is welcome.',
-    link: 'https://www.motillo.se',
-    publishDate: iso(-6, 14),
-    author: 'motillo',
-    imageUrl: null,
-  },
+  ...industryArticles.map(([title, content, link, publishDate], index) => ({
+    id: `industry-${index + 1}`, feedSourceId: 'litium', feedSource: industrySource,
+    title, content, link, publishDate, author: 'litium', imageUrl: null,
+  })),
+  ...organizationArticles.map(([title, content, link, publishDate, imageUrl], index) => ({
+    id: `organization-${index + 1}`, feedSourceId: 'motillo', feedSource: organizationSource,
+    title, content, link, publishDate, author: 'motillo', imageUrl,
+  })),
 ];
 
-const tenantNames = ['Nordic Nest', 'Atlas Tools', 'Green Market', 'Fjord Living', 'Urban Trail', 'Scandia Pro'];
-const tenantTypes = ['B2C', 'B2B', 'Mixed', 'B2C', 'Mixed', 'B2B'] as const;
+const demoTenantProfiles = [
+  ['W.W. Grainger', 'B2B', 'https://www.grainger.com', 9_000, 18, 1.10],
+  ['Fastenal', 'B2B', 'https://www.fastenal.com', 7_000, 24, 1.08],
+  ['Thermo Fisher Scientific', 'B2B', 'https://www.thermofisher.com', 30_000, 8, 1.04],
+  ['Siemens AG', 'B2B', 'https://www.siemens.com', 38_000, 7, 1.03],
+  ['Caterpillar', 'B2B', 'https://parts.cat.com', 24_000, 9, 1.06],
+  ['CDW Corporation', 'B2B', 'https://www.cdw.com', 15_000, 20, 1.16],
+  ['Ferguson', 'B2B', 'https://www.ferguson.com', 12_000, 22, 1.08],
+  ['MSC Industrial Supply', 'B2B', 'https://www.mscdirect.com', 8_500, 25, 1.09],
+  ['BASF', 'B2B', 'https://www.basf.com', 45_000, 6, 1.02],
+  ['Schneider Electric', 'B2B', 'https://www.se.com', 22_000, 12, 1.05],
+  ['ASOS', 'B2C', 'https://www.asos.com', 700, 320, 1.85],
+  ['H&M', 'B2C', 'https://www.hm.com', 600, 430, 1.75],
+  ['Sephora', 'B2C', 'https://www.sephora.com', 900, 280, 1.70],
+  ['Chewy', 'B2C', 'https://www.chewy.com', 1_000, 245, 1.25],
+  ['Wayfair', 'B2C', 'https://www.wayfair.com', 2_500, 125, 1.65],
+  ['Zalando', 'B2C', 'https://www.zalando.com', 850, 260, 1.80],
+  ['Decathlon', 'B2C', 'https://www.decathlon.com', 1_100, 185, 1.55],
+  ['Uniqlo', 'B2C', 'https://www.uniqlo.com', 650, 235, 1.65],
+  ['IKEA', 'B2C', 'https://www.ikea.com', 2_200, 155, 1.55],
+  ['Lululemon', 'B2C', 'https://www.lululemon.com', 1_400, 115, 1.60],
+  ['Nike', 'Mixed', 'https://www.nike.com', 1_300, 225, 1.85],
+  ['Apple', 'Mixed', 'https://www.apple.com', 7_000, 95, 2.05],
+  ['Dell Technologies', 'Mixed', 'https://www.dell.com', 9_000, 78, 1.75],
+  ['Bosch', 'Mixed', 'https://www.bosch.com', 3_500, 105, 1.45],
+  ['LEGO', 'Mixed', 'https://www.lego.com', 1_000, 185, 2.30],
+  ['Sony', 'Mixed', 'https://www.sony.com', 5_000, 82, 1.90],
+  ['DJI', 'Mixed', 'https://www.dji.com', 7_500, 58, 1.80],
+  ['Stanley Black & Decker', 'Mixed', 'https://www.stanleyblackanddecker.com', 3_000, 72, 1.50],
+  ["L'Oréal", 'Mixed', 'https://www.loreal.com', 1_400, 215, 1.65],
+  ['Sennheiser', 'Mixed', 'https://www.sennheiser.com', 4_500, 75, 1.55],
+] as const;
 
-export const demoTenants: TenantResponseDto[] = tenantNames.map((name, index) => ({
-  id: `t-${index}`,
+const tenantGrowth = [12.4, 7.8, 4.1, -3.2, 9.7, 15.6, 6.2, -5.8, 2.9, 11.3, 18.4, 13.1, 8.6, 5.4, -7.2, 16.9, 10.8, 3.6, 14.2, -2.1, 21.5, 17.2, 8.9, -4.7, 24.1, 6.8, 12.7, -8.4, 19.6, 4.9];
+const tenantUuid = (index: number) => `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`;
+
+export const demoTenants: TenantResponseDto[] = demoTenantProfiles.map(([name, type, endpointUrl], index) => ({
+  id: tenantUuid(index),
   name,
-  type: tenantTypes[index],
-  orderProvider: 'Litium',
-  orderProviderSettings: { endpointUrl: `https://${name.toLowerCase().replace(/ /g, '-')}.example` },
+  type,
+  orderProvider: 'Demo',
+  orderProviderSettings: { endpointUrl },
   orderProviderConfiguredSecretKeys: [],
   imageUrl: null,
   currentlyFetching: false,
@@ -209,37 +201,37 @@ export const demoTenants: TenantResponseDto[] = tenantNames.map((name, index) =>
   fetchedUntil: now.toISOString(),
   lastPolled: new Date(now.getTime() - (index + 2) * 60_000).toISOString(),
   orderFetchingEnabled: true,
-  monitorCount: 2,
+  monitorCount: 4,
   lastSyncError: null,
   hasOrderProviderSettings: true,
 }));
 
-const monitorStatuses = ['UP', 'UP', 'UP', 'DEGRADED', 'UP', 'DOWN'] as const;
-
 export const demoMonitors: UptimeMonitorDto[] = demoTenants.flatMap((tenant, tenantIndex) =>
-  ['Storefront', 'Checkout'].map((label, monitorIndex) => {
-    const index = tenantIndex * 2 + monitorIndex;
+  [tenant.type === 'B2B' ? 'Procurement portal' : 'Online store', tenant.type === 'B2B' ? 'Account sign-in' : tenant.type === 'B2C' ? 'Checkout journey' : 'Partner portal', 'Test storefront', 'Development API'].map((label, monitorIndex) => {
+    const index = tenantIndex * 4 + monitorIndex;
+    const status = index % 47 === 0 ? 'DOWN' : index % 29 === 0 ? 'DEGRADED' : 'UP';
+    const baseUrl = tenant.orderProviderSettings?.endpointUrl ?? '';
     return {
       id: index + 1,
       tenantId: tenant.id,
       tenantName: tenant.name,
-      type: label === 'Storefront' ? 'Website' : 'API',
-      name: `${tenant.name} - ${label}`,
-      url: `${tenant.orderProviderSettings?.endpointUrl}/${label.toLowerCase()}`,
-      updateInterval: 60,
-      latencyDegradedFloor: 450,
+      type: 'Http',
+      name: label,
+      url: monitorIndex === 0 ? baseUrl : `${baseUrl}/${monitorIndex === 3 ? 'health' : label.toLowerCase().replace(/ /g, '-')}`,
+      updateInterval: 300,
+      latencyDegradedFloor: 420,
       uptimeSla: 99.9,
-      currentUptimePercentage: index === 11 ? 98.72 : 99.91 + (index % 4) * 0.02,
-      currentLatency: index === 7 ? 612 : 115 + index * 19,
+      currentUptimePercentage: status === 'DOWN' ? 98.72 : status === 'DEGRADED' ? 99.62 : 99.94 + (index % 5) * 0.01,
+      currentLatency: status === 'DOWN' ? 680 : status === 'DEGRADED' ? 510 : 105 + (index * 17) % 245,
       uptimeMonitorEnabled: true,
-      currentStatus: monitorStatuses[tenantIndex],
+      currentStatus: status,
       lastUpdate: new Date(now.getTime() - (index + 1) * 15_000).toISOString(),
       lastUptimeUpdate: new Date(now.getTime() - 90_000).toISOString(),
       lastLatencyUpdate: new Date(now.getTime() - 45_000).toISOString(),
       createdDate: iso(-180),
       lastSyncError: null,
-      tags: [tenantTypes[tenantIndex], label === 'Storefront' ? 'customer-facing' : 'checkout'],
-      tenantBaseUrl: tenant.orderProviderSettings?.endpointUrl ?? null,
+      tags: [tenant.type, monitorIndex < 2 ? 'CUSTOMER-FACING' : monitorIndex === 2 ? 'TEST' : 'DEV'],
+      tenantBaseUrl: baseUrl,
       tenantImageUrl: null,
       httpMethod: 'GET',
       timeoutSeconds: 10,
@@ -254,15 +246,18 @@ export const demoMonitors: UptimeMonitorDto[] = demoTenants.flatMap((tenant, ten
 
 export const demoMonitorAnalytics: MonitorAnalyticsDto = {
   globalAverageLatency: 224,
-  latencyPoints: Array.from({ length: 30 }, (_, index) => ({
-    timestamp: iso(index - 29, 12),
-    average: Math.round(210 + Math.sin(index / 3) * 48 + index * 1.5),
-    previousAverage: Math.round(226 + Math.sin((index + 2) / 3) * 44),
-    p10: Math.round(125 + Math.sin(index / 4) * 20),
-    p90: Math.round(390 + Math.sin(index / 2.5) * 70),
-    currentState: 'Observed',
-    previousState: 'Observed',
-  })),
+  latencyPoints: Array.from({ length: 30 }, (_, index) => {
+    const average = Math.round(210 + Math.sin(index / 3) * 42 + index * 1.3);
+    return {
+      timestamp: iso(index - 29, 12),
+      average,
+      previousAverage: Math.round(226 + Math.sin((index + 2) / 3) * 38),
+      p10: average - 24 - (index % 6),
+      p90: average + 32 + (index % 8),
+      currentState: 'Observed',
+      previousState: 'Observed',
+    };
+  }),
   kpis: {
     averageUptime: 99.87,
     previousAverageUptime: 99.81,
@@ -294,25 +289,135 @@ export const demoAvailability: MonitorAvailabilitySeriesResponseDto = {
   })),
 };
 
+const tenantMetrics = demoTenantProfiles.map(([name, type, endpoint, medianAov, dailyVolume, seasonalMultiplier], index) => {
+  const orderVolume = dailyVolume * 30;
+  const averageOrderValue = Math.round(medianAov * seasonalMultiplier);
+  const currentRevenue = averageOrderValue * orderVolume;
+  const growthPercentage = tenantGrowth[index];
+  const previousRevenue = Math.round(currentRevenue / (1 + growthPercentage / 100));
+  return { id: tenantUuid(index), name, type, endpoint, orderVolume, averageOrderValue, currentRevenue, previousRevenue, growthPercentage };
+});
+
+const totalCurrentRevenue = tenantMetrics.reduce((sum, tenant) => sum + tenant.currentRevenue, 0);
+const totalPreviousRevenue = tenantMetrics.reduce((sum, tenant) => sum + tenant.previousRevenue, 0);
+const totalOrderVolume = tenantMetrics.reduce((sum, tenant) => sum + tenant.orderVolume, 0);
+const portfolioShare = (revenue: number) => revenue / totalCurrentRevenue * 100;
+
 export const demoFinancialKpis: GlobalKpi = {
-  currentRevenue: 28_640_000,
-  previousRevenue: 25_180_000,
-  revenueGrowthPercentage: 13.74,
-  transactionVolume: 48_920,
+  currentRevenue: totalCurrentRevenue,
+  previousRevenue: totalPreviousRevenue,
+  revenueGrowthPercentage: (totalCurrentRevenue / totalPreviousRevenue - 1) * 100,
+  transactionVolume: totalOrderVolume,
   volumeGrowthPercentage: 8.63,
-  averageOrderValue: 585,
+  averageOrderValue: Math.round(totalCurrentRevenue / totalOrderVolume),
   aovGrowthPercentage: 4.71,
   activeTenants: demoTenants.length,
-  activeTenantsGrowthPercentage: 20,
-  averageRevenuePerTenant: 4_773_333,
+  activeTenantsGrowthPercentage: 0,
+  averageRevenuePerTenant: Math.round(totalCurrentRevenue / demoTenants.length),
   arptGrowthPercentage: 6.42,
 };
 
-export const demoAccumulatedRevenue = MOCK_ACCUMULATED_REVENUE;
-export const demoPortfolioImpact = MOCK_PORTFOLIO_IMPACT as PortfolioImpactResponse;
-export const demoEfficiency = MOCK_EFFICIENCY as RevenueEfficiencyResponse;
-export const demoCrossSegmentDistribution = MOCK_CROSS_SEGMENT_DISTRIBUTION as CrossSegmentDistributionResponse;
-export const demoTransactionDensity = MOCK_TRANSACTION_DENSITY_RESPONSE as TransactionDensityResponseDto;
+export const demoPortfolioImpact: PortfolioImpactResponse = {
+  globalGrowthPercentage: demoFinancialKpis.revenueGrowthPercentage,
+  medianBaselineRevenue: 7_500_000,
+  medianPortfolioShare: 2.4,
+  tenants: tenantMetrics.map((tenant, index) => ({
+    tenantId: tenant.id,
+    tenantName: tenant.name,
+    type: tenant.type,
+    baselineRevenue: tenant.previousRevenue,
+    growthPercentage: tenant.growthPercentage,
+    currentRevenue: tenant.currentRevenue,
+    orderVolume: tenant.orderVolume,
+    volumeGrowthPercentage: tenant.growthPercentage - 2.4 + (index % 4),
+    portfolioSharePercentage: portfolioShare(tenant.currentRevenue),
+    orderProviderEndpoint: tenant.endpoint,
+  })),
+};
+
+export const demoEfficiency: RevenueEfficiencyResponse = {
+  globalAverageOrderValue: demoFinancialKpis.averageOrderValue,
+  medianOrderVolume: 4_650,
+  medianPortfolioShare: 2.4,
+  tenants: tenantMetrics.map(tenant => ({
+    tenantId: tenant.id,
+    tenantName: tenant.name,
+    type: tenant.type,
+    averageOrderValue: tenant.averageOrderValue,
+    orderVolume: tenant.orderVolume,
+    portfolioSharePercentage: portfolioShare(tenant.currentRevenue),
+    growthVelocity: tenant.growthPercentage,
+    orderProviderEndpoint: tenant.endpoint,
+  })),
+};
+
+const percentile = (index: number) => Math.round((index + 1) / tenantMetrics.length * 100);
+export const demoCrossSegmentDistribution: CrossSegmentDistributionResponse = {
+  cohorts: [
+    { type: 'B2B', tenantCount: 10, medianAov: 19_650, q1Aov: 11_200, q3Aov: 30_800, medianVolume: 540, q1Volume: 240, q3Volume: 750, medianRevenue: 10_611_000, q1Revenue: 4_920_000, q3Revenue: 21_870_000 },
+    { type: 'B2C', tenantCount: 10, medianAov: 1_330, q1Aov: 940, q3Aov: 2_360, medianVolume: 7_200, q1Volume: 4_650, q3Volume: 8_400, medianRevenue: 9_576_000, q1Revenue: 5_160_000, q3Revenue: 13_020_000 },
+    { type: 'Mixed', tenantCount: 10, medianAov: 7_150, q1Aov: 4_350, q3Aov: 13_130, medianVolume: 2_655, q1Volume: 2_250, q3Volume: 5_550, medianRevenue: 18_983_000, q1Revenue: 10_440_000, q3Revenue: 31_500_000 },
+  ],
+  tenants: tenantMetrics.map(tenant => ({
+    tenantId: tenant.id,
+    tenantName: tenant.name,
+    type: tenant.type,
+    averageOrderValue: tenant.averageOrderValue,
+    orderVolume: tenant.orderVolume,
+    periodRevenue: tenant.currentRevenue,
+    portfolioSharePercentage: portfolioShare(tenant.currentRevenue),
+    aovPercentileRank: percentile([...tenantMetrics].sort((a, b) => a.averageOrderValue - b.averageOrderValue).findIndex(item => item.id === tenant.id)),
+    volumePercentileRank: percentile([...tenantMetrics].sort((a, b) => a.orderVolume - b.orderVolume).findIndex(item => item.id === tenant.id)),
+    revenuePercentileRank: percentile([...tenantMetrics].sort((a, b) => a.currentRevenue - b.currentRevenue).findIndex(item => item.id === tenant.id)),
+    orderProviderEndpoint: tenant.endpoint,
+  })),
+};
+
+export const demoAccumulatedRevenue = (() => {
+  let currentAccumulated = 0;
+  let previousAccumulated = 0;
+  return Array.from({ length: 30 }, (_, index) => {
+    const dayFactor = 0.78 + Math.sin((index + 1) / 4) * 0.16 + (index % 7 >= 5 ? 0.22 : 0);
+    const currentRevenue = Math.round(totalCurrentRevenue / 30 * dayFactor);
+    const previousRevenue = Math.round(currentRevenue / (1.07 + (index % 5) * 0.006));
+    currentAccumulated += currentRevenue;
+    previousAccumulated += previousRevenue;
+    return {
+      timestamp: iso(index - 29, 12),
+      currentRevenue,
+      currentRevenueB2C: Math.round(currentRevenue * 0.34),
+      currentRevenueB2B: Math.round(currentRevenue * 0.31),
+      currentRevenueMixed: Math.round(currentRevenue * 0.35),
+      previousRevenue,
+      currentAccumulated,
+      previousAccumulated,
+    };
+  });
+})();
+
+const transactionDensityPoints = Array.from({ length: 7 * 24 }, (_, index) => {
+  const dayOfWeek = Math.floor(index / 24) + 1;
+  const hour = index % 24;
+  const morningPeak = Math.exp(-((hour - 9) ** 2) / 8);
+  const eveningPeak = Math.exp(-((hour - 19) ** 2) / 14);
+  const weekendFactor = dayOfWeek >= 6 ? 1.22 : 0.92 + dayOfWeek * 0.025;
+  const count = Math.round((18 + morningPeak * 105 + eveningPeak * 145) * weekendFactor);
+  return { dayOfWeek, hour, count, totalRevenue: Math.round(count * demoFinancialKpis.averageOrderValue) };
+});
+
+export const demoTransactionDensity: TransactionDensityResponseDto = {
+  points: transactionDensityPoints,
+  totalCount: transactionDensityPoints.reduce((sum, point) => sum + point.count, 0),
+  minCount: Math.min(...transactionDensityPoints.map(point => point.count)),
+  maxCount: Math.max(...transactionDensityPoints.map(point => point.count)),
+  averageCountPerBucket: transactionDensityPoints.reduce((sum, point) => sum + point.count, 0) / transactionDensityPoints.length,
+  sampleQuality: 'Stable',
+  requestedPeriod: 'Auto',
+  effectivePeriod: 'T30',
+  timeZoneId: 'Europe/Stockholm',
+  periodStart: iso(-30),
+  periodEnd: now.toISOString(),
+};
 
 export const demoDailyRevenueDelta = demoAccumulatedRevenue.map(point => ({
   timestamp: point.timestamp,

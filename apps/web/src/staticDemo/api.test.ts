@@ -5,24 +5,52 @@
 
 import { beforeEach, expect, test } from 'vitest';
 import { resetStaticDemoState, resolveStaticDemoRequest } from './api';
+import { demoMonitorAnalytics, demoPortfolioImpact, demoTenants } from './fixtures';
 
 beforeEach(resetStaticDemoState);
 
 test('serves populated route fixtures', () => {
-  expect(resolveStaticDemoRequest('/api/intranet/feeds?AuthorName=litium') as unknown[]).toHaveLength(3);
-  expect(resolveStaticDemoRequest('/api/tenants') as unknown[]).toHaveLength(6);
-  expect(resolveStaticDemoRequest('/api/monitors') as unknown[]).toHaveLength(12);
+  expect(resolveStaticDemoRequest('/api/intranet/feeds?AuthorName=litium') as unknown[]).toHaveLength(10);
+  expect(resolveStaticDemoRequest('/api/intranet/feeds?AuthorName=motillo') as unknown[]).toHaveLength(8);
+  expect(resolveStaticDemoRequest('/api/tenants') as unknown[]).toHaveLength(30);
+  expect(resolveStaticDemoRequest('/api/monitors') as unknown[]).toHaveLength(120);
   expect(resolveStaticDemoRequest('/api/financial/accumulated-revenue') as unknown[]).toHaveLength(30);
 });
 
 test('applies financial tenant filters locally', () => {
   const all = resolveStaticDemoRequest('/api/financial/kpis') as { currentRevenue: number; activeTenants: number };
   const b2b = resolveStaticDemoRequest('/api/financial/kpis?tenantTypes=B2B') as typeof all;
-  const tenant = resolveStaticDemoRequest('/api/financial/kpis?tenantId=t-0') as typeof all;
+  const tenant = resolveStaticDemoRequest(`/api/financial/kpis?tenantId=${demoTenants[0].id}`) as typeof all;
 
   expect(b2b.currentRevenue).toBeLessThan(all.currentRevenue);
   expect(b2b.activeTenants).toBeLessThan(all.activeTenants);
   expect(tenant.activeTenants).toBe(1);
+  expect((resolveStaticDemoRequest(`/api/financial/portfolio-impact?tenantId=${demoTenants[0].id}`) as { tenants: unknown[] }).tenants).toHaveLength(1);
+});
+
+test('uses UUID tenant IDs and real domains across financial fixtures', () => {
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+  expect(demoTenants.every(tenant => uuid.test(tenant.id))).toBe(true);
+  expect(demoPortfolioImpact.tenants).toHaveLength(demoTenants.length);
+  expect(demoPortfolioImpact.tenants.every(tenant => tenant.orderProviderEndpoint?.startsWith('https://'))).toBe(true);
+});
+
+test('keeps the latency percentile band close to the plotted average', () => {
+  expect(demoMonitorAnalytics.latencyPoints.every(point =>
+    point.average !== null
+    && point.p10 !== null
+    && point.p90 !== null
+    && point.p10 <= point.average
+    && point.p90 >= point.average
+    && point.average - point.p10 <= 30
+    && point.p90 - point.average <= 40,
+  )).toBe(true);
+});
+
+test('supplies images for every organization article', () => {
+  const items = resolveStaticDemoRequest('/api/intranet/feeds?AuthorName=motillo') as { imageUrl?: string | null }[];
+  expect(items.every(item => item.imageUrl?.startsWith('https://cdn.sanity.io/'))).toBe(true);
 });
 
 test('simulates bulletin writes in browser memory', () => {
