@@ -14,20 +14,30 @@ import {
   demoDailyRevenueDelta,
   demoEfficiency,
   demoFeedItems,
+  demoFetchIntervals,
   demoFinancialKpis,
+  demoGlobalConfig,
   demoMonitorAnalytics,
+  demoMonitoringProviders,
   demoMonitors,
   demoOrderDistribution,
   demoPortfolioImpact,
+  demoRecentJobs,
+  demoRecurringJobs,
+  demoSystemEvents,
   demoSystemHealth,
   demoTenants,
   demoTransactionDensity,
   demoUser,
+  demoUsers,
   demoWeather,
 } from './fixtures';
 
 let bulletinPosts = structuredClone(demoBulletinPosts);
 let calendarEvents = structuredClone(demoCalendarEvents);
+let users = structuredClone(demoUsers);
+let globalConfig = structuredClone(demoGlobalConfig);
+let fetchIntervals = structuredClone(demoFetchIntervals);
 
 function parseBody(options?: RequestInit) {
   if (typeof options?.body !== 'string' || !options.body) return {};
@@ -58,6 +68,9 @@ function scopedDemoMonitors(searchParams: URLSearchParams) {
 export function resetStaticDemoState() {
   bulletinPosts = structuredClone(demoBulletinPosts);
   calendarEvents = structuredClone(demoCalendarEvents);
+  users = structuredClone(demoUsers);
+  globalConfig = structuredClone(demoGlobalConfig);
+  fetchIntervals = structuredClone(demoFetchIntervals);
 }
 
 export function resolveStaticDemoRequest(url: string, options?: RequestInit): unknown {
@@ -68,7 +81,51 @@ export function resolveStaticDemoRequest(url: string, options?: RequestInit): un
   if (pathname === '/api/users/me') return demoUser;
   if (pathname === '/api/weather') return demoWeather;
   if (pathname === '/api/system/health') return demoSystemHealth;
+  if (pathname === '/api/SystemEvent') return demoSystemEvents.slice(0, Number(searchParams.get('take')) || 30);
+  if (pathname === '/api/system/health/jobs') return demoRecentJobs;
+  if (pathname === '/api/system/health/clear-errors' && method === 'POST') return null;
   if (pathname === '/api/financial/orders') return [];
+
+  if (pathname === '/api/users' && method === 'GET') return users;
+  if (pathname === '/api/users' && method === 'POST') {
+    const body = parseBody(options);
+    const email = String(body.email ?? 'new.user@motillo.se');
+    const user = {
+      id: `demo-user-${Date.now()}`,
+      name: email.split('@')[0].split('.').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' '),
+      email,
+      role: String(body.role ?? 'Employee'),
+    };
+    users = [...users, user];
+    return user;
+  }
+
+  const userId = withId(pathname, '/api/users/');
+  if (userId && method === 'PATCH') {
+    const current = users.find(user => user.id === userId);
+    if (!current) throw new Error('Demo user not found.');
+    const updated = { ...current, ...parseBody(options) };
+    users = users.map(user => user.id === userId ? updated : user);
+    return updated;
+  }
+  if (userId && method === 'DELETE') {
+    users = users.filter(user => user.id !== userId);
+    return null;
+  }
+
+  if (pathname === '/api/global-config/intervals') {
+    if (method === 'PATCH') fetchIntervals = { ...fetchIntervals, ...parseBody(options) };
+    return fetchIntervals;
+  }
+  if (pathname === '/api/global-config') {
+    if (method === 'PATCH') globalConfig = { ...globalConfig, ...parseBody(options) };
+    return globalConfig;
+  }
+  if (pathname === '/api/integrations/monitoring-providers') return demoMonitoringProviders;
+  if (pathname === '/api/job/recurring') return demoRecurringJobs;
+  if (pathname.startsWith('/api/job/trigger/') && method === 'POST') return null;
+  if (pathname === '/api/global-config/feeds/fetch' && method === 'POST') return null;
+  if (pathname === '/api/Ingestion/backfill' && method === 'POST') return null;
 
   if (pathname === '/api/intranet/feeds') {
     const author = searchParams.get('AuthorName');
@@ -145,6 +202,7 @@ export function resolveStaticDemoRequest(url: string, options?: RequestInit): un
     const id = searchParams.get('id');
     return id ? demoTenants.filter(tenant => tenant.id === id) : demoTenants;
   }
+  if (pathname === '/api/monitors/unassigned') return [];
   if (pathname === '/api/monitors') return demoMonitors;
   if (pathname === '/api/monitors/analytics') return demoMonitorAnalytics;
   if (pathname === '/api/monitors/availability') {

@@ -17,6 +17,41 @@ test('serves populated route fixtures', () => {
   expect(resolveStaticDemoRequest('/api/financial/accumulated-revenue') as unknown[]).toHaveLength(30);
 });
 
+test('serves populated settings fixtures', () => {
+  expect((resolveStaticDemoRequest('/api/users') as unknown[]).length).toBeGreaterThanOrEqual(7);
+  expect((resolveStaticDemoRequest('/api/SystemEvent?take=30') as unknown[]).length).toBeGreaterThanOrEqual(8);
+  expect(resolveStaticDemoRequest('/api/monitors/unassigned')).toEqual([]);
+  expect(resolveStaticDemoRequest('/api/global-config')).toEqual(expect.objectContaining({
+    monitoringProvider: 'uptimerobot',
+    reportingTimeZoneId: 'Europe/Stockholm',
+  }));
+  expect(resolveStaticDemoRequest('/api/global-config/intervals')).toEqual(expect.objectContaining({
+    latencyFetchIntervalMinutes: 5,
+    orderFetchIntervalMinutes: 10,
+  }));
+  expect((resolveStaticDemoRequest('/api/integrations/monitoring-providers') as unknown[]).length).toBeGreaterThan(0);
+  expect((resolveStaticDemoRequest('/api/job/recurring') as unknown[]).length).toBeGreaterThanOrEqual(6);
+  expect((resolveStaticDemoRequest('/api/system/health/jobs') as unknown[]).length).toBeGreaterThanOrEqual(10);
+});
+
+test('simulates settings writes in browser memory', () => {
+  resolveStaticDemoRequest('/api/global-config/intervals', {
+    method: 'PATCH',
+    body: JSON.stringify({ latencyFetchIntervalMinutes: 8 }),
+  });
+  expect(resolveStaticDemoRequest('/api/global-config/intervals')).toEqual(
+    expect.objectContaining({ latencyFetchIntervalMinutes: 8 }),
+  );
+
+  const created = resolveStaticDemoRequest('/api/users', {
+    method: 'POST',
+    body: JSON.stringify({ email: 'linnea.svensson@motillo.se', role: 'Employee' }),
+  }) as { id: string };
+  expect(resolveStaticDemoRequest('/api/users')).toEqual(
+    expect.arrayContaining([expect.objectContaining({ id: created.id, name: 'Linnea Svensson' })]),
+  );
+});
+
 test('applies financial tenant filters locally', () => {
   const all = resolveStaticDemoRequest('/api/financial/kpis') as { currentRevenue: number; activeTenants: number };
   const b2b = resolveStaticDemoRequest('/api/financial/kpis?tenantTypes=B2B') as typeof all;

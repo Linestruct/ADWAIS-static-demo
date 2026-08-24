@@ -4,18 +4,25 @@
 // SPDX-License-Identifier: MIT
 
 import type {
+  BackgroundJobStatusDto,
   BulletinPostResponseDto,
   CalendarEventDto,
   CrossSegmentDistributionResponse,
   FeedItem,
+  FetchIntervalsDto,
+  GlobalConfigDto,
   GlobalKpi,
   MonitorAnalyticsDto,
   MonitorAvailabilitySeriesResponseDto,
   PortfolioImpactResponse,
+  ProviderDescriptor,
+  RecurringJobDto,
   RevenueEfficiencyResponse,
+  SystemHealthDto,
   TenantResponseDto,
   TransactionDensityResponseDto,
   UptimeMonitorDto,
+  UserResponseDto,
   WeatherDto,
 } from '@types';
 
@@ -34,6 +41,98 @@ export const demoUser = {
   email: 'demo@adwais.local',
   role: 'Admin' as const,
 };
+
+export const demoUsers: UserResponseDto[] = [
+  demoUser,
+  { id: 'demo-user-2', name: 'Maja Lindberg', email: 'maja.lindberg@motillo.se', role: 'Admin' },
+  { id: 'demo-user-3', name: 'Erik Sandström', email: 'erik.sandstrom@motillo.se', role: 'Employee' },
+  { id: 'demo-user-4', name: 'Nora Berg', email: 'nora.berg@motillo.se', role: 'Employee' },
+  { id: 'demo-user-5', name: 'Viktor Holm', email: 'viktor.holm@motillo.se', role: 'Employee' },
+  { id: 'demo-user-6', name: 'Sara Nyström', email: 'sara.nystrom@motillo.se', role: 'Employee' },
+  { id: 'demo-user-7', name: 'Operations Display', email: null, role: 'Kiosk' },
+];
+
+export const demoFetchIntervals: FetchIntervalsDto = {
+  latencyFetchIntervalMinutes: 5,
+  uptimeFetchIntervalMinutes: 15,
+  statusFetchIntervalMinutes: 5,
+  orderFetchIntervalMinutes: 10,
+  userStatsFetchIntervalMinutes: 60,
+  feedFetchIntervalHours: 2,
+};
+
+export const demoGlobalConfig: GlobalConfigDto = {
+  id: 1,
+  lastPolled: new Date(now.getTime() - 2 * 60_000).toISOString(),
+  orderFetchEnabled: true,
+  monitoringFetchEnabled: true,
+  monitoringProvider: 'uptimerobot',
+  monitoringProviderSettings: { endpointUrl: 'https://api.uptimerobot.com/v2' },
+  monitoringProviderConfiguredSecretKeys: ['apiKey'],
+  orderFetchIntervalMinutes: demoFetchIntervals.orderFetchIntervalMinutes,
+  uptimeFetchIntervalMinutes: demoFetchIntervals.uptimeFetchIntervalMinutes,
+  latencyFetchIntervalMinutes: demoFetchIntervals.latencyFetchIntervalMinutes,
+  userStatsFetchIntervalMinutes: demoFetchIntervals.userStatsFetchIntervalMinutes,
+  feedFetchIntervalHours: demoFetchIntervals.feedFetchIntervalHours,
+  systemEventRetentionDays: 30,
+  monitorsCount: 120,
+  monitorsLimit: 250,
+  activeSubscription: 'Business',
+  weatherLocation: 'Stockholm, SE',
+  weatherFetchIntervalMinutes: 15,
+  reportingTimeZoneId: 'Europe/Stockholm',
+};
+
+export const demoMonitoringProviders: ProviderDescriptor[] = [{
+  id: 'uptimerobot',
+  displayName: 'UptimeRobot',
+  settings: [
+    { key: 'apiKey', label: 'API Key', inputType: 'password', required: true, placeholder: 'Configured in production' },
+    { key: 'endpointUrl', label: 'API Endpoint', inputType: 'text', required: true, placeholder: 'https://api.uptimerobot.com/v2' },
+  ],
+}];
+
+export const demoRecurringJobs: RecurringJobDto[] = [
+  ['monitor-sync', '*/5 * * * *', 4, 1, 'Succeeded', 8.4],
+  ['uptime-sync', '*/15 * * * *', 12, 3, 'Succeeded', 14.8],
+  ['latency-sync', '*/5 * * * *', 3, 2, 'Succeeded', 11.2],
+  ['order-sync', '*/10 * * * *', 8, 2, 'Succeeded', 22.6],
+  ['user-stats-sync', '0 * * * *', 47, 13, 'Succeeded', 5.7],
+  ['feed-fetch', '0 */2 * * *', 84, 36, 'Succeeded', 3.9],
+  ['weather-fetch', '*/15 * * * *', 11, 4, 'Succeeded', 1.1],
+].map(([id, cron, nextMinutes, lastMinutes, lastJobState, lastJobDuration]) => ({
+  id: String(id),
+  cron: String(cron),
+  nextExecution: new Date(now.getTime() + Number(nextMinutes) * 60_000).toISOString(),
+  lastExecution: new Date(now.getTime() - Number(lastMinutes) * 60_000).toISOString(),
+  lastJobState: String(lastJobState),
+  lastJobDuration: Number(lastJobDuration),
+}));
+
+const recentJobNames = ['Monitor Sync', 'Latency Sync', 'Order Sync', 'Uptime Sync', 'Weather Fetch', 'Feed Fetch'];
+export const demoRecentJobs: BackgroundJobStatusDto[] = Array.from({ length: 14 }, (_, index) => ({
+  jobId: `demo-job-${String(8421 - index)}`,
+  jobName: recentJobNames[index % recentJobNames.length],
+  jobArgs: index % 4 === 0 ? `tenantId: ${demoUsers[(index % 5) + 1].id}` : null,
+  state: index === 0 ? 'Processing' : index === 9 ? 'Failed' : 'Succeeded',
+  createdAt: new Date(now.getTime() - index * 7 * 60_000).toISOString(),
+  durationSeconds: index === 0 ? null : Number((2.4 + (index % 6) * 3.7).toFixed(1)),
+  exceptionMessage: index === 9 ? 'Provider request timed out. The next scheduled run will retry automatically.' : null,
+  tenantName: index % 4 === 0 ? ['CDW', 'Ferguson', 'ASOS', 'Grainger'][Math.floor(index / 4) % 4] : null,
+  monitorName: index % 3 === 0 ? 'Customer-facing endpoint' : null,
+}));
+
+export const demoSystemEvents = [
+  { id: 1, timestamp: new Date(now.getTime() - 40_000).toISOString(), level: 'Info', source: 'FleetSync', message: 'Monitor metadata synchronization completed.', details: '120 monitors processed in 8.4 seconds.' },
+  { id: 2, timestamp: new Date(now.getTime() - 3 * 60_000).toISOString(), level: 'Info', source: 'LatencySync', message: 'Latency measurements refreshed.', details: '40 customer-facing endpoints updated across 10 regions.' },
+  { id: 3, timestamp: new Date(now.getTime() - 8 * 60_000).toISOString(), level: 'Info', source: 'OrderSync', message: 'Order ingestion completed for 30 tenants.', details: '3,096 transactions added; no duplicates detected.' },
+  { id: 4, timestamp: new Date(now.getTime() - 16 * 60_000).toISOString(), level: 'Warning', source: 'UptimeSync', message: 'A provider response was slower than expected.', details: 'The request succeeded on retry after 2.8 seconds.' },
+  { id: 5, timestamp: new Date(now.getTime() - 31 * 60_000).toISOString(), level: 'Info', source: 'FeedFetch', message: 'Industry and organization feeds refreshed.', details: '18 articles are available in the intranet feed.' },
+  { id: 6, timestamp: new Date(now.getTime() - 54 * 60_000).toISOString(), level: 'Info', source: 'WeatherFetch', message: 'Stockholm weather observation updated.' },
+  { id: 7, timestamp: new Date(now.getTime() - 79 * 60_000).toISOString(), level: 'Error', source: 'OrderSync', message: 'One tenant order request timed out.', details: 'The tenant was queued for the next scheduled retry.', tenant: { id: 'demo-tenant-08', name: 'Ferguson' }, tenantId: 'demo-tenant-08' },
+  { id: 8, timestamp: new Date(now.getTime() - 2 * 60 * 60_000).toISOString(), level: 'Info', source: 'Retention', message: 'Expired system events removed.', details: 'Events older than 30 days were deleted.' },
+  { id: 9, timestamp: new Date(now.getTime() - 3 * 60 * 60_000).toISOString(), level: 'Info', source: 'Scheduler', message: 'Recurring schedules reconciled successfully.' },
+];
 
 export const demoWeather: WeatherDto = {
   location: 'Stockholm',
@@ -448,10 +547,10 @@ export const demoOrderDistribution = Array.from({ length: 12 }, (_, index) => ({
   kdeDensity: Number((0.9 * Math.exp(-index / 3)).toFixed(3)),
 }));
 
-export const demoSystemHealth = {
+export const demoSystemHealth: SystemHealthDto = {
   databaseStatus: 'Healthy',
-  hangfire: { status: 'Healthy', failedJobs: 0, processingJobs: 2, scheduledJobs: 4 },
-  sync: { status: 'Healthy', globalSyncError: null },
+  hangfire: { status: 'Healthy', failedCount: 1, processingCount: 1, enqueuedCount: 0, scheduledCount: 7 },
+  sync: { status: 'Healthy', tenantsWithErrorsCount: 0, monitorsWithErrorsCount: 0, feedsWithErrorsCount: 0, globalSyncError: null },
   lastLitiumSync: new Date(now.getTime() - 2 * 60_000).toISOString(),
   lastFleetUpdate: new Date(now.getTime() - 45_000).toISOString(),
   lastFleetUptimeUpdate: new Date(now.getTime() - 70_000).toISOString(),
