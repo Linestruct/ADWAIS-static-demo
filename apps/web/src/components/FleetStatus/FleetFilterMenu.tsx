@@ -12,19 +12,13 @@ import {
   FloatingFilterMenu,
 } from '../common/ui/FilterMenu';
 
-const STATUS_OPTIONS = import.meta.env.VITE_STATIC_DEMO === 'true'
-  ? [
-      { label: 'Up', value: 'UP' },
-      { label: 'Degraded', value: 'DEGRADED' },
-      { label: 'Down', value: 'DOWN' },
-    ] as const
-  : [
-      { label: 'Up', value: 'UP' },
-      { label: 'Down', value: 'DOWN' },
-      { label: 'Paused', value: 'PAUSED' },
-      { label: 'Starting', value: 'STARTING' },
-      { label: 'Unknown', value: 'UNKNOWN' },
-    ] as const;
+const STATUS_OPTIONS = [
+  { label: 'Up', value: 'UP' },
+  { label: 'Down', value: 'DOWN' },
+  { label: 'Paused', value: 'PAUSED' },
+  { label: 'Starting', value: 'STARTING' },
+  { label: 'Unknown', value: 'UNKNOWN' },
+] as const;
 
 export interface FleetFilterMenuProps {
   availableTags: string[];
