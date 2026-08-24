@@ -190,7 +190,7 @@ export function useFleetStatusViewModel() {
     });
     const degraded = enabled.filter(monitor => {
       const status = normalizeStatus(monitor.currentStatus);
-      const isUp = ['UP', 'PAUSED', 'STARTING', 'UNKNOWN'].includes(status);
+      const isUp = ['UP', 'DEGRADED', 'PAUSED', 'STARTING', 'UNKNOWN'].includes(status);
       const floor = monitor.latencyDegradedFloor;
       return isUp
         && monitor.currentLatency != null

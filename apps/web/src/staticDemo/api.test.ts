@@ -95,6 +95,11 @@ test('uses a realistic fleet availability baseline and scoped monitor count', ()
   expect(points.every(point => point.monitorCount === 40)).toBe(true);
 });
 
+test('limits demo monitor statuses to actionable fleet states', () => {
+  const monitors = resolveStaticDemoRequest('/api/monitors') as { currentStatus: string }[];
+  expect(new Set(monitors.map(monitor => monitor.currentStatus))).toEqual(new Set(['UP', 'DEGRADED', 'DOWN']));
+});
+
 test('supplies images for every organization article', () => {
   const items = resolveStaticDemoRequest('/api/intranet/feeds?AuthorName=motillo') as { imageUrl?: string | null }[];
   expect(items.every(item => item.imageUrl?.startsWith('https://cdn.sanity.io/'))).toBe(true);
