@@ -38,6 +38,23 @@ function withId(pathname: string, prefix: string) {
   return pathname.startsWith(prefix) ? decodeURIComponent(pathname.slice(prefix.length)) : null;
 }
 
+function scopedDemoMonitors(searchParams: URLSearchParams) {
+  const tenantId = searchParams.get('tenantId');
+  const monitorId = Number(searchParams.get('monitorId')) || null;
+  const includedTags = searchParams.getAll('tags');
+  const excludedTags = searchParams.getAll('excludedTags');
+  const excludedStatuses = searchParams.getAll('excludedStatuses').map(status => status.toUpperCase());
+
+  return demoMonitors.filter(monitor => {
+    const tags = monitor.tags ?? [];
+    return (!tenantId || monitor.tenantId === tenantId)
+      && (!monitorId || monitor.id === monitorId)
+      && (includedTags.length === 0 || includedTags.some(tag => tags.includes(tag)))
+      && !excludedTags.some(tag => tags.includes(tag))
+      && !excludedStatuses.includes(monitor.currentStatus.toUpperCase());
+  });
+}
+
 export function resetStaticDemoState() {
   bulletinPosts = structuredClone(demoBulletinPosts);
   calendarEvents = structuredClone(demoCalendarEvents);
@@ -130,7 +147,13 @@ export function resolveStaticDemoRequest(url: string, options?: RequestInit): un
   }
   if (pathname === '/api/monitors') return demoMonitors;
   if (pathname === '/api/monitors/analytics') return demoMonitorAnalytics;
-  if (pathname === '/api/monitors/availability') return demoAvailability;
+  if (pathname === '/api/monitors/availability') {
+    const monitorCount = scopedDemoMonitors(searchParams).length;
+    return {
+      ...demoAvailability,
+      points: (demoAvailability.points ?? []).map(point => ({ ...point, monitorCount })),
+    };
+  }
 
   const tenantId = searchParams.get('tenantId');
   const tenantTypes = searchParams.getAll('tenantTypes');

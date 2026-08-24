@@ -259,9 +259,9 @@ export const demoMonitorAnalytics: MonitorAnalyticsDto = {
     };
   }),
   kpis: {
-    averageUptime: 99.87,
-    previousAverageUptime: 99.81,
-    uptimeGrowthPercentage: 0.06,
+    averageUptime: 99.98,
+    previousAverageUptime: 99.976,
+    uptimeGrowthPercentage: 0.004,
     averageLatency: 224,
     previousAverageLatency: 247,
     latencyGrowthPercentage: -9.31,
@@ -277,13 +277,21 @@ export const demoMonitorAnalytics: MonitorAnalyticsDto = {
 export const demoAvailability: MonitorAvailabilitySeriesResponseDto = {
   periodStart: dateOnly(-29),
   periodEnd: dateOnly(),
-  averageUptimePercentage: 99.87,
-  lowestUptimePercentage: 98.72,
+  averageUptimePercentage: 99.98,
+  lowestUptimePercentage: 99.872,
   points: Array.from({ length: 30 }, (_, index) => ({
     date: dateOnly(index - 29),
     endDate: dateOnly(index - 28),
-    uptimePercentage: index === 22 ? 98.72 : Number((99.82 + (index % 5) * 0.04).toFixed(2)),
-    lowestMonitorUptimePercentage: index === 22 ? 96.4 : Number((99.35 + (index % 4) * 0.12).toFixed(2)),
+    uptimePercentage: index === 8
+      ? 99.932
+      : index === 22
+        ? 99.872
+        : Number((99.972 + (index % 6) * 0.005).toFixed(3)),
+    lowestMonitorUptimePercentage: index === 8
+      ? 98.61
+      : index === 22
+        ? 97.84
+        : Number((99.91 + (index % 5) * 0.017).toFixed(3)),
     monitorCount: demoMonitors.length,
     isPartial: index === 29,
   })),

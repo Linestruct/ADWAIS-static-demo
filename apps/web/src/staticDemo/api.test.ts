@@ -48,6 +48,18 @@ test('keeps the latency percentile band close to the plotted average', () => {
   )).toBe(true);
 });
 
+test('uses a realistic fleet availability baseline and scoped monitor count', () => {
+  const availability = resolveStaticDemoRequest(
+    '/api/monitors/availability?excludedTags=TEST&excludedTags=DEV&excludedTags=Mixed',
+  ) as typeof import('./fixtures').demoAvailability;
+
+  expect(availability.averageUptimePercentage).toBeGreaterThanOrEqual(99.95);
+  const points = availability.points ?? [];
+  expect(points.filter(point => (point.uptimePercentage ?? 0) < 99.95)).toHaveLength(2);
+  expect(points.filter(point => (point.uptimePercentage ?? 0) < 99.9)).toHaveLength(1);
+  expect(points.every(point => point.monitorCount === 40)).toBe(true);
+});
+
 test('supplies images for every organization article', () => {
   const items = resolveStaticDemoRequest('/api/intranet/feeds?AuthorName=motillo') as { imageUrl?: string | null }[];
   expect(items.every(item => item.imageUrl?.startsWith('https://cdn.sanity.io/'))).toBe(true);
