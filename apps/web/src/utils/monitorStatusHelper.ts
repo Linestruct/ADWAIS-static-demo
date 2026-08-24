@@ -8,6 +8,7 @@ export function normalizeStatus(status?: string | number | null): string {
     const s = status.toString().toUpperCase().trim();
     if (s === '1' || s === 'STARTING' || s === 'NOT CHECKED YET' || s === 'NOT CHECKED') return 'STARTING';
     if (s === '2' || s === 'UP') return 'UP';
+    if (s === 'DEGRADED') return 'DEGRADED';
     if (s === '8' || s === '9' || s === 'DOWN' || s === 'SEEMS DOWN' || s === 'CRITICAL') return 'DOWN';
     if (s === '0' || s === 'PAUSED') return 'PAUSED';
     return 'UNKNOWN';
@@ -74,6 +75,7 @@ export function getMonitorStatus(
   const status = normalizeStatus(currentStatus);
   if (status === 'STARTING') return 'starting';
   if (status === 'DOWN') return 'down';
+  if (status === 'DEGRADED') return 'degraded';
   if (status === 'PAUSED') return 'paused';
   if (status === 'UNKNOWN') return 'unknown';
 
