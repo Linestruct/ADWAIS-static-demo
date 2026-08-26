@@ -5,7 +5,7 @@
 
 import { beforeEach, expect, test } from 'vitest';
 import { resetStaticDemoState, resolveStaticDemoRequest } from './api';
-import { demoMonitorAnalytics, demoPortfolioImpact, demoTenants } from './fixtures';
+import { demoMonitorAnalytics, demoPortfolioImpact, demoTenants, demoTransactionDensity } from './fixtures';
 
 beforeEach(resetStaticDemoState);
 
@@ -61,6 +61,64 @@ test('applies financial tenant filters locally', () => {
   expect(b2b.activeTenants).toBeLessThan(all.activeTenants);
   expect(tenant.activeTenants).toBe(1);
   expect((resolveStaticDemoRequest(`/api/financial/portfolio-impact?tenantId=${demoTenants[0].id}`) as { tenants: unknown[] }).tenants).toHaveLength(1);
+});
+
+test('derives financial quality tiers and order thresholds locally', () => {
+  const allDensity = resolveStaticDemoRequest('/api/financial/transaction-density') as {
+    totalCount: number;
+    sampleQuality: string;
+  };
+  const tenantDensity = resolveStaticDemoRequest(`/api/financial/transaction-density?tenantId=${demoTenants[0].id}`) as {
+    totalCount: number;
+    sampleQuality: string;
+  };
+  expect(tenantDensity.totalCount).toBeLessThan(allDensity.totalCount);
+  expect(tenantDensity.sampleQuality).not.toBe(allDensity.sampleQuality);
+
+  const bins = resolveStaticDemoRequest('/api/financial/order-distribution') as {
+    orderCount: number;
+    cumulativePercentage: number;
+    kdeDensity: number;
+  }[];
+  const lastBin = bins[bins.length - 1];
+  expect(bins.reduce((sum, bin) => sum + bin.orderCount, 0)).toBeGreaterThan(100);
+  const peakIndex = bins.reduce((peak, bin, index) => bin.orderCount > bins[peak].orderCount ? index : peak, 0);
+  expect(peakIndex).toBeGreaterThan(0);
+  expect(peakIndex).toBeLessThan(bins.length - 1);
+  expect(bins[0].orderCount).toBeLessThan(bins[peakIndex].orderCount);
+  expect(bins[peakIndex].orderCount).toBeGreaterThan(lastBin?.orderCount ?? 0);
+  expect(bins.some(bin => bin.kdeDensity > 0)).toBe(true);
+  expect(lastBin?.cumulativePercentage).toBe(100);
+  expect(bins.every((bin, index) => index === 0 || bin.cumulativePercentage >= bins[index - 1].cumulativePercentage)).toBe(true);
+});
+
+test('uses distinct density periods and tenant order profiles', () => {
+  const tenantId = demoTenants[0].id;
+  const auto = resolveStaticDemoRequest(`/api/financial/transaction-density?period=Auto&tenantId=${tenantId}`) as { effectivePeriod: string; totalCount: number; sampleQuality: string };
+  const short = resolveStaticDemoRequest(`/api/financial/transaction-density?period=T30&tenantId=${tenantId}`) as { totalCount: number };
+  const long = resolveStaticDemoRequest(`/api/financial/transaction-density?period=T365&tenantId=${tenantId}`) as { totalCount: number };
+  expect(['T30', 'T90', 'T180', 'T365']).toContain(auto.effectivePeriod);
+  expect(auto.sampleQuality).not.toBe('Sparse');
+  expect(long.totalCount).toBeGreaterThan(short.totalCount);
+
+  const firstProfile = resolveStaticDemoRequest(`/api/financial/order-distribution?tenantId=${demoTenants[0].id}`) as { orderCount: number }[];
+  const secondProfile = resolveStaticDemoRequest(`/api/financial/order-distribution?tenantId=${demoTenants[1].id}`) as { orderCount: number }[];
+  expect(firstProfile.map(bin => bin.orderCount)).not.toEqual(secondProfile.map(bin => bin.orderCount));
+});
+
+test('allows cumulative growth delta to move with daily performance', () => {
+  const points = resolveStaticDemoRequest('/api/financial/cumulative-growth-delta') as { cumulativeGrowthDelta: number }[];
+  expect(points.some(point => point.cumulativeGrowthDelta < 0)).toBe(true);
+  expect(points.some((point, index) => index > 0 && point.cumulativeGrowthDelta < points[index - 1].cumulativeGrowthDelta)).toBe(true);
+  expect(points.some((point, index) => index > 0 && point.cumulativeGrowthDelta > points[index - 1].cumulativeGrowthDelta)).toBe(true);
+});
+
+test('varies transaction density across days and intraday periods', () => {
+  const points = demoTransactionDensity.points;
+  const weekdaysAtLunch = points.filter(point => point.hour === 12).map(point => point.count);
+  const mondayProfile = points.filter(point => point.dayOfWeek === 1).map(point => point.count);
+  expect(new Set(weekdaysAtLunch).size).toBeGreaterThan(1);
+  expect(new Set(mondayProfile).size).toBeGreaterThan(4);
 });
 
 test('uses UUID tenant IDs and real domains across financial fixtures', () => {

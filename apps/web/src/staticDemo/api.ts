@@ -5,13 +5,11 @@
 
 import type { BulletinPostResponseDto, CalendarEventDto } from '@types';
 import {
-  demoAccumulatedRevenue,
+  buildDemoAccumulatedRevenue,
   demoAvailability,
   demoBulletinPosts,
   demoCalendarEvents,
   demoCrossSegmentDistribution,
-  demoCumulativeGrowthDelta,
-  demoDailyRevenueDelta,
   demoEfficiency,
   demoFeedItems,
   demoFetchIntervals,
@@ -64,6 +62,14 @@ function scopedDemoMonitors(searchParams: URLSearchParams) {
       && !excludedStatuses.includes(monitor.currentStatus.toUpperCase());
   });
 }
+
+const densityPeriods = [30, 90, 180, 365] as const;
+const orderProfiles = [
+  [0.55, 0.95, 1.2, 1.08, 0.84, 0.6, 0.4, 0.22, 0.12, 0.07, 0.035, 0.018],
+  [0.7, 1.08, 1.18, 0.96, 0.7, 0.48, 0.3, 0.17, 0.09, 0.045, 0.022, 0.01],
+  [0.35, 0.72, 1.05, 1.2, 1.02, 0.76, 0.5, 0.3, 0.17, 0.09, 0.045, 0.02],
+  [0.9, 1.15, 1.08, 0.8, 0.58, 0.4, 0.26, 0.15, 0.08, 0.04, 0.018, 0.008],
+];
 
 export function resetStaticDemoState() {
   bulletinPosts = structuredClone(demoBulletinPosts);
@@ -221,6 +227,11 @@ export function resolveStaticDemoRequest(url: string, options?: RequestInit): un
   const selectedPortfolio = demoPortfolioImpact.tenants.filter(includedTenant);
   const selectedRevenue = selectedPortfolio.reduce((sum, tenant) => sum + tenant.currentRevenue, 0);
   const scale = selectedRevenue / demoFinancialKpis.currentRevenue;
+  const profileIndex = selectedPortfolio.length === 1
+    ? Math.max(0, demoPortfolioImpact.tenants.findIndex(tenant => tenant.tenantId === selectedPortfolio[0].tenantId)) % orderProfiles.length
+    : 0;
+  const selectedPreviousRevenue = selectedPortfolio.reduce((sum, tenant) => sum + tenant.baselineRevenue, 0);
+  const selectedGrowth = selectedPreviousRevenue ? (selectedRevenue / selectedPreviousRevenue - 1) * 100 : 0;
 
   if (pathname === '/api/financial/kpis') {
     const previousRevenue = selectedPortfolio.reduce((sum, tenant) => sum + tenant.baselineRevenue, 0);
@@ -237,13 +248,7 @@ export function resolveStaticDemoRequest(url: string, options?: RequestInit): un
     };
   }
   if (pathname === '/api/financial/accumulated-revenue') {
-    return demoAccumulatedRevenue.map(point => ({
-      ...point,
-      currentRevenue: Math.round((point.currentRevenue ?? 0) * scale),
-      previousRevenue: Math.round((point.previousRevenue ?? 0) * scale),
-      currentAccumulated: Math.round((point.currentAccumulated ?? 0) * scale),
-      previousAccumulated: Math.round((point.previousAccumulated ?? 0) * scale),
-    }));
+    return buildDemoAccumulatedRevenue(selectedRevenue, selectedGrowth, profileIndex);
   }
   if (pathname === '/api/financial/portfolio-impact') {
     return { ...demoPortfolioImpact, tenants: selectedPortfolio };
@@ -259,33 +264,68 @@ export function resolveStaticDemoRequest(url: string, options?: RequestInit): un
     };
   }
   if (pathname === '/api/financial/daily-revenue-delta') {
-    return demoDailyRevenueDelta.map(point => ({
-      ...point,
-      netGrowthAddition: Math.round(point.netGrowthAddition * scale),
+    return buildDemoAccumulatedRevenue(selectedRevenue, selectedGrowth, profileIndex).map(point => ({
+      timestamp: point.timestamp,
+      netGrowthAddition: point.currentRevenue - point.previousRevenue,
     }));
   }
   if (pathname === '/api/financial/cumulative-growth-delta') {
-    return demoCumulativeGrowthDelta.map(point => ({
-      ...point,
-      currentCumulative: Math.round(point.currentCumulative * scale),
-      previousCumulative: Math.round(point.previousCumulative * scale),
-      cumulativeGrowthDelta: Math.round(point.cumulativeGrowthDelta * scale),
+    return buildDemoAccumulatedRevenue(selectedRevenue, selectedGrowth, profileIndex).map(point => ({
+      timestamp: point.timestamp,
+      currentCumulative: point.currentAccumulated,
+      previousCumulative: point.previousAccumulated,
+      cumulativeGrowthDelta: point.currentAccumulated - point.previousAccumulated,
     }));
   }
-  if (pathname === '/api/financial/order-distribution') return demoOrderDistribution;
+  if (pathname === '/api/financial/order-distribution') {
+    const requestedDays = Number(searchParams.get('timeframe')?.replace('T', '')) || 30;
+    const totalOrders = Math.round(selectedPortfolio.reduce((sum, tenant) => sum + tenant.orderVolume, 0) * requestedDays / 30);
+    if (!totalOrders) return [];
+    const profile = orderProfiles[profileIndex];
+    const sourceTotal = profile.reduce((sum, weight) => sum + weight, 0);
+    const bins = demoOrderDistribution.map((bin, index) => ({
+      ...bin,
+      orderCount: Math.round(totalOrders * profile[index] / sourceTotal),
+      kdeDensity: Math.round(totalOrders * profile[index] / sourceTotal),
+    }));
+    bins[0].orderCount += totalOrders - bins.reduce((sum, bin) => sum + bin.orderCount, 0);
+    let cumulativeOrders = 0;
+    return bins.map(bin => {
+      cumulativeOrders += bin.orderCount;
+      return { ...bin, cumulativePercentage: Number((cumulativeOrders / totalOrders * 100).toFixed(1)) };
+    });
+  }
   if (pathname === '/api/financial/transaction-density') {
+    const requestedPeriod = searchParams.get('period') ?? 'Auto';
+    const profileBias = [0.9, 1.05, 1.15, 0.8][profileIndex];
+    const base30Count = demoTransactionDensity.points.reduce((sum, point) => sum + point.count, 0) * scale * profileBias;
+    const qualityRank = (count: number) => count >= 2500 ? 2 : count >= 750 ? 1 : 0;
+    const autoEffectiveDays = densityPeriods.reduce((bestDays, days) => {
+      const bestQuality = qualityRank(base30Count * bestDays / 30);
+      const quality = qualityRank(base30Count * days / 30);
+      return quality > bestQuality ? days : bestDays;
+    }, densityPeriods[0]);
+    const effectiveDays = requestedPeriod === 'Auto' ? autoEffectiveDays : Number(requestedPeriod.replace('T', '')) || 30;
+    const periodScale = effectiveDays / 30;
     const points = demoTransactionDensity.points.map(point => ({
       ...point,
-      count: Math.round(point.count * scale),
-      totalRevenue: Math.round(point.totalRevenue * scale),
+      count: Math.round(point.count * scale * periodScale * profileBias),
+      totalRevenue: Math.round(point.totalRevenue * scale * periodScale * profileBias),
     }));
+    const totalCount = points.reduce((sum, point) => sum + point.count, 0);
     return {
       ...demoTransactionDensity,
       points,
-      totalCount: points.reduce((sum, point) => sum + point.count, 0),
+      totalCount,
       minCount: Math.min(...points.map(point => point.count)),
       maxCount: Math.max(...points.map(point => point.count)),
-      averageCountPerBucket: points.reduce((sum, point) => sum + point.count, 0) / points.length,
+      averageCountPerBucket: totalCount / points.length,
+      sampleQuality: totalCount < 750 ? 'Sparse' : totalCount < 2500 ? 'Indicative' : 'Stable',
+      requestedPeriod,
+      effectivePeriod: `T${effectiveDays}`,
+      autoEffectivePeriod: `T${autoEffectiveDays}`,
+      periodStart: new Date(Date.now() - (effectiveDays - 1) * 86400000).toISOString(),
+      periodEnd: new Date().toISOString(),
     };
   }
 

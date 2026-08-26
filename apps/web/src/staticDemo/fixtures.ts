@@ -480,13 +480,16 @@ export const demoCrossSegmentDistribution: CrossSegmentDistributionResponse = {
   })),
 };
 
-export const demoAccumulatedRevenue = (() => {
+export function buildDemoAccumulatedRevenue(totalRevenue: number, growthPercentage: number, profileIndex = 0) {
   let currentAccumulated = 0;
   let previousAccumulated = 0;
-  return Array.from({ length: 30 }, (_, index) => {
-    const dayFactor = 0.78 + Math.sin((index + 1) / 4) * 0.16 + (index % 7 >= 5 ? 0.22 : 0);
-    const currentRevenue = Math.round(totalCurrentRevenue / 30 * dayFactor);
-    const previousRevenue = Math.round(currentRevenue / (1.07 + (index % 5) * 0.006));
+  const phase = [0, 0.9, 1.6, 2.4][profileIndex % 4];
+  const factors = Array.from({ length: 30 }, (_, index) => 0.82 + Math.sin((index + 1) / 4 + phase) * 0.16 + Math.sin((index + phase) / 2.1) * 0.07 + (index % 7 >= 5 ? 0.18 : 0));
+  const factorTotal = factors.reduce((sum, factor) => sum + factor, 0);
+  return factors.map((dayFactor, index) => {
+    const currentRevenue = Math.round(totalRevenue * dayFactor / factorTotal);
+    const comparisonFactor = 1 + growthPercentage / 100 + Math.sin((index + phase) / 2.8) * 0.2 + Math.cos((index + phase) / 4) * 0.06;
+    const previousRevenue = Math.round(currentRevenue / comparisonFactor);
     currentAccumulated += currentRevenue;
     previousAccumulated += previousRevenue;
     return {
@@ -500,15 +503,19 @@ export const demoAccumulatedRevenue = (() => {
       previousAccumulated,
     };
   });
-})();
+}
+
+export const demoAccumulatedRevenue = buildDemoAccumulatedRevenue(totalCurrentRevenue, demoFinancialKpis.revenueGrowthPercentage);
 
 const transactionDensityPoints = Array.from({ length: 7 * 24 }, (_, index) => {
   const dayOfWeek = Math.floor(index / 24) + 1;
   const hour = index % 24;
-  const morningPeak = Math.exp(-((hour - 9) ** 2) / 8);
-  const eveningPeak = Math.exp(-((hour - 19) ** 2) / 14);
-  const weekendFactor = dayOfWeek >= 6 ? 1.22 : 0.92 + dayOfWeek * 0.025;
-  const count = Math.round((18 + morningPeak * 105 + eveningPeak * 145) * weekendFactor);
+  const dayFactor = [0.86, 1.04, 1.12, 0.98, 1.08, 0.72, 0.62][dayOfWeek - 1];
+  const morningPeak = Math.exp(-((hour - (8.5 + (dayOfWeek % 3) * 0.5)) ** 2) / 7);
+  const lunchPeak = Math.exp(-((hour - (12 + (dayOfWeek % 2))) ** 2) / 5);
+  const afternoonPulse = Math.exp(-((hour - (15.5 - (dayOfWeek % 3) * 0.5)) ** 2) / 10);
+  const eveningPeak = Math.exp(-((hour - (18.5 + (dayOfWeek % 2))) ** 2) / 12);
+  const count = Math.round((12 + morningPeak * 92 + lunchPeak * 42 + afternoonPulse * 28 + eveningPeak * 118) * dayFactor);
   return { dayOfWeek, hour, count, totalRevenue: Math.round(count * demoFinancialKpis.averageOrderValue) };
 });
 
@@ -538,14 +545,25 @@ export const demoCumulativeGrowthDelta = demoAccumulatedRevenue.map(point => ({
   cumulativeGrowthDelta: (point.currentAccumulated ?? 0) - (point.previousAccumulated ?? 0),
 }));
 
-export const demoOrderDistribution = Array.from({ length: 12 }, (_, index) => ({
-  binLabel: `${index * 500}-${(index + 1) * 500}`,
-  minValue: index * 500,
-  maxValue: (index + 1) * 500,
-  orderCount: Math.max(14, Math.round(980 * Math.exp(-index / 3.2))),
-  cumulativePercentage: Math.min(100, Math.round((index + 1) / 12 * 1000) / 10),
-  kdeDensity: Number((0.9 * Math.exp(-index / 3)).toFixed(3)),
-}));
+// AOV is typically unimodal with a right tail, not a steadily declining curve.
+const demoOrderCounts = [180, 268, 348, 316, 244, 174, 112, 68, 40, 23, 12, 6];
+const demoOrderTotal = demoOrderCounts.reduce((sum, count) => sum + count, 0);
+const demoDensity = demoOrderCounts.map((count, index) => Math.round(
+  count * 0.6 + (demoOrderCounts[index - 1] ?? count) * 0.2 + (demoOrderCounts[index + 1] ?? count) * 0.2,
+));
+let demoOrderCumulative = 0;
+
+export const demoOrderDistribution = demoOrderCounts.map((orderCount, index) => {
+  demoOrderCumulative += orderCount;
+  return {
+    binLabel: `${index * 500}-${(index + 1) * 500}`,
+    minValue: index * 500,
+    maxValue: (index + 1) * 500,
+    orderCount,
+    cumulativePercentage: Number((demoOrderCumulative / demoOrderTotal * 100).toFixed(1)),
+    kdeDensity: demoDensity[index],
+  };
+});
 
 export const demoSystemHealth: SystemHealthDto = {
   databaseStatus: 'Healthy',

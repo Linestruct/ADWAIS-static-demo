@@ -85,6 +85,7 @@ export const TransactionDensityChart = memo(function TransactionDensityChart({
     periodStart,
     periodEnd,
   } = response;
+  const autoEffectivePeriod = (response as TransactionDensityResponseDto & { autoEffectivePeriod?: string }).autoEffectivePeriod;
   const isEmpty = points.length === 0 || totalCount === 0;
   const timeZoneLabel = timeZoneId === 'Europe/Stockholm' ? 'Stockholm time' : timeZoneId;
   const periodLabel = periodStart && periodEnd
@@ -171,7 +172,7 @@ export const TransactionDensityChart = memo(function TransactionDensityChart({
             {PERIOD_OPTIONS.map(option => (
               <option key={option.value} value={option.value}>
                 {option.value === 'Auto'
-                  ? `Auto · ${effectivePeriod === 'T365' ? '1y' : `${effectivePeriod.slice(1)}d`}`
+                  ? `Auto · ${(autoEffectivePeriod ?? (selectedPeriod === 'Auto' ? effectivePeriod : 'T30')) === 'T365' ? '1y' : `${(autoEffectivePeriod ?? (selectedPeriod === 'Auto' ? effectivePeriod : 'T30')).slice(1)}d`}`
                   : option.label}
               </option>
             ))}
