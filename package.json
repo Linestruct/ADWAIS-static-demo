@@ -13,6 +13,7 @@
     "db:up": "docker compose -f apps/server/docker-compose.yml up -d",
     "db:down": "docker compose -f apps/server/docker-compose.yml down",
     "dev:web": "pnpm --filter web dev",
+    "demo": "pnpm --filter web dev:demo",
     "dev:web:build": "pnpm --filter web build",
     "dev:web:preview": "pnpm --filter web preview",
     "dev:api": "dotnet run --project apps/server/ADWAIS/src/Api/Adwais.Api.csproj",

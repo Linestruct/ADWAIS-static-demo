@@ -3,6 +3,7 @@
 // See /LICENSE for license information.
 // SPDX-License-Identifier: MIT
 
+import {useState} from 'react';
 import {Menu, Settings, X} from 'lucide-react';
 import type {Timeframe} from '../../../schemas';
 import {KioskControls} from '../dashboard/KioskControls';
@@ -12,6 +13,9 @@ import {ConnectivityStatus} from './ConnectivityStatus';
 import {UserAccountLink} from './UserAccountLink';
 import {BrandLogoLink} from './BrandLogoLink';
 import {useMediaQuery} from '../../../hooks/useMediaQuery';
+import {Button} from '../ui/Button';
+import {AboutDemoModal} from './AboutDemoModal';
+import {isStaticDemo} from '../../../utils/oidcConfig';
 
 type SiteHeaderProps = {
   financialTimeframe: Timeframe;
@@ -35,15 +39,17 @@ export function SiteHeader({
   isProgressBarVisible,
 }: SiteHeaderProps) {
   const isMobileView = useMediaQuery('(max-width: 1023px)');
+  const [isAboutOpen, setIsAboutOpen] = useState(false);
+  const aboutButton = isStaticDemo ? <Button variant="filled" color="secondary" onClick={() => setIsAboutOpen(true)} className="!min-h-10 !px-4 whitespace-nowrap">About this demo</Button> : null;
 
   return (
     <header className="relative z-10 shrink-0 bg-brand-bg-secondary px-6 py-3">
       {isMobileView ? (
         <div className="flex w-full items-center justify-between" data-header="mobile-bar">
-          <BrandLogoLink
-            timeframe={financialTimeframe}
-            className="text-2xl leading-none text-white"
-          />
+          <div className="flex items-center gap-2">
+            <BrandLogoLink timeframe={financialTimeframe} className="text-2xl leading-none text-white" />
+            {aboutButton}
+          </div>
           <div className="flex items-center gap-4">
             <ConnectivityStatus isOnline={isOnline} isBackendOnline={isBackendOnline} variant="mobile" />
             <UserAccountLink label={userLabel} variant="mobile" />
@@ -60,10 +66,10 @@ export function SiteHeader({
       ) : (
         <div className="flex w-full flex-wrap items-center justify-end gap-x-8 gap-y-4">
           <div className="flex flex-1 min-w-[100px] shrink-0" data-header="logo">
-            <BrandLogoLink
-              timeframe={financialTimeframe}
-              className="text-4xl leading-none text-white"
-            />
+            <div className="flex items-center gap-3">
+              <BrandLogoLink timeframe={financialTimeframe} className="text-4xl leading-none text-white" />
+              {aboutButton}
+            </div>
           </div>
 
           <nav className="flex flex-0 whitespace-nowrap items-center justify-center gap-4" data-header="nav">
@@ -110,6 +116,7 @@ export function SiteHeader({
           </div>
         </div>
       )}
+      <AboutDemoModal isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} />
     </header>
   );
 }

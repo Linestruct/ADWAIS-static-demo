@@ -6,7 +6,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:demo": "vite --mode demo",
     "build": "npx --package=typescript@7.0.2 tsc -b && vite build",
+    "build:demo": "npx --package=typescript@7.0.2 tsc -b && vite build --mode demo",
     "lint": "eslint .",
     "preview": "vite preview",
     "codegen": "npx rimraf ../../packages/types/generated ./src/api/generated && orval",
