@@ -17,8 +17,9 @@ export function AboutDemoModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
           <button onClick={onClose} aria-label="Close about this demo" className="flex h-11 w-11 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tertiary"><X size={20} /></button>
         </header>
         <div className="flex flex-col gap-4 px-6 py-6 text-base leading-relaxed text-on-surface-variant">
-          <p>This is a demo of ADWAIS built by Olle Marmenlind.</p>
-          <p>Originally created as an internal platform for <a className="text-brand-btn-primary underline" href="https://motillo.com" target="_blank" rel="noreferrer">Motillo.com</a>. It serves as an analytics dashboard of client storefronts (Shopify, Litium, etc.), a two-way control of their website monitoring tools (UptimeRobot, Uptime Kuma, etc.), and an intranet (bulletin board, shared calendar, and aggregation of internal and external articles/news).</p>
+          <p>This is an interactive demo of ADWAIS built by Olle Marmenlind.</p>
+            <p> Since it's a static version without a real backend attached, some things may not work as expected (or at all). The (fake) financial and fleet-status stats reused to reduce payload size, dont expect them to add up or make sense</p>
+          <p>Originally created as an internal platform for <a className="text-brand-btn-primary underline" href="https://motillo.com" target="_blank" rel="noreferrer">Motillo.com</a>.<br/> It serves as an analytics dashboard of client storefronts (Shopify, Litium, etc.), a two-way control of their website monitoring tools (UptimeRobot, Uptime Kuma, etc.), and an intranet (bulletin board, shared calendar, and aggregation of internal and external articles/news).</p>
           <ul className="flex list-disc flex-col gap-2 pl-5">
             <li>Learn more: <a className="text-brand-btn-primary underline" href="https://marmenlind.com/projects/adwais" target="_blank" rel="noreferrer">marmenlind.com/projects/adwais</a></li>
             <li>Source (MIT License): <a className="text-brand-btn-primary underline" href="https://github.com/sojupie/ADWAIS" target="_blank" rel="noreferrer">github.com/sojupie/ADWAIS</a></li>
