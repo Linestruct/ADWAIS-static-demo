@@ -22,7 +22,7 @@ export function AboutDemoModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
           <p>Originally created as an internal platform for <a className="text-brand-btn-primary underline" href="https://motillo.com" target="_blank" rel="noreferrer">Motillo.com</a>.<br/> It serves as an analytics dashboard of client storefronts (Shopify, Litium, etc.), a two-way control of their website monitoring tools (UptimeRobot, Uptime Kuma, etc.), and an intranet (bulletin board, shared calendar, and aggregation of internal and external articles/news).</p>
           <ul className="flex list-disc flex-col gap-2 pl-5">
             <li>Learn more: <a className="text-brand-btn-primary underline" href="https://marmenlind.com/projects/adwais" target="_blank" rel="noreferrer">marmenlind.com/projects/adwais</a></li>
-            <li>Source (MIT License): <a className="text-brand-btn-primary underline" href="https://github.com/sojupie/ADWAIS" target="_blank" rel="noreferrer">github.com/sojupie/ADWAIS</a></li>
+            <li>Source (MIT License): <a className="text-brand-btn-primary underline" href="https://github.com/marmenlind/ADWAIS" target="_blank" rel="noreferrer">github.com/marmenlind/ADWAIS</a></li>
             <li>Contact me: <a className="text-brand-btn-primary underline" href="mailto:olle@marmenlind.com">olle@marmenlind.com</a></li>
           </ul>
         </div>
